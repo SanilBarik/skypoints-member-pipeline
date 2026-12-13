@@ -1,6 +1,7 @@
 """bronze (common layout) -> staging rows with derived columns and dq flags."""
-from functools import reduce
 from pyspark.sql.functions import *
+from functools import reduce   # after the star import: pyspark also exports a reduce(),
+                               # which would shadow functools.reduce in build_silver
 from .transform import add_derived, add_file_date, add_keys_and_country, parse_dates
 from .validate import add_dq
 

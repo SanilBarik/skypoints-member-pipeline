@@ -70,17 +70,18 @@ def parse_dates(df):
     """Adds enrollment_dt / last_flight_dt / dob_dt. Each source has its own layout and
     anything that does not match becomes NULL (try_to_timestamp never throws)."""
     rules = {"MASTER": MASTER_DATES, **{k: v["dates"] for k, v in SOURCES.items()}}
-    for col in DATE_COLUMNS:
+    # the loop variable must not be called `col` (pyspark's column builder is used inside)
+    for date_col in DATE_COLUMNS:
         expr = None
         for system, layout in rules.items():
-            if col not in layout:
+            if date_col not in layout:
                 continue
-            pattern, pad = layout[col]
-            c = col(col) if not pad else lpad(col(col), pad, "0")
+            pattern, pad = layout[date_col]
+            c = col(date_col) if not pad else lpad(col(date_col), pad, "0")
             parsed = try_to_timestamp(c, lit(pattern)).cast("date")
             expr = when(col("source_system") == system, parsed) if expr is None \
                 else expr.when(col("source_system") == system, parsed)
-        df = df.withColumn(DT_NAME[col], expr)
+        df = df.withColumn(DT_NAME[date_col], expr)
     return df
 
 

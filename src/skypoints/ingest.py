@@ -10,15 +10,24 @@ from .config import CHECKPOINTS, LANDING, T_RAW_COUNTRY, T_RAW_MEMBER, T_RAW_RED
 from .redemptions import REDEMPTION_SCHEMA
 
 def _meta():
+    # row_id is added in _write (see below): monotonically_increasing_id() is not
+    # supported on streaming DataFrames.
     return [col("_metadata.file_name").alias("source_file"),
-            monotonically_increasing_id().alias("row_id"),
             current_timestamp().alias("ingested_at")]
 
 def _write(df, table, name):
+    # Inside foreachBatch every micro-batch is a plain batch DataFrame, so
+    # monotonically_increasing_id() works there and keeps "order of the line inside
+    # its file", which the staging code uses as the later-line-wins tie breaker.
+    def add_row_id(batch_df, _):
+        out = batch_df.withColumn("row_id", monotonically_increasing_id())
+        cols = [c for c in out.columns if c != "ingested_at"] + ["ingested_at"]  # raw table column order
+        out.select(*cols).write.mode("append").saveAsTable(table)
     q = (df.writeStream
+           .foreachBatch(add_row_id)
            .option("checkpointLocation", f"{CHECKPOINTS}/{name}")
            .trigger(availableNow=True)
-           .toTable(table))
+           .start())
     q.awaitTermination()
 
 def ingest_master(spark):
