@@ -3,7 +3,7 @@ sys.path.append("../src")
 from skypoints.config import LANDING
 from skypoints import ingest
 
-SAMPLE = "../data/sample"
+SAMPLE = "../data/samples"
 
 # AUS.xlsx has to be saved as csv first (python tools/xlsx_to_csv.py), spark cannot read xlsx
 copies = {
