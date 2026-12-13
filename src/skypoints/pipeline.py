@@ -13,7 +13,7 @@ STAGING_COLUMNS = ["member_key", "member_id", "member_name", "tier_code", "agent
 # what goes to the country tables (staging minus the dq columns)
 CORE_COLUMNS = [c for c in STAGING_COLUMNS if not c.startswith("dq_")]
 
-def build_staging(frames, as_of):
+def build_silver(frames, as_of):
     """frames = one or more DataFrames already in the common layout (master_to_canonical /
     country_to_canonical). Returns rows ready for stg_member."""
     df = reduce(lambda a, b: a.unionByName(b), frames)
