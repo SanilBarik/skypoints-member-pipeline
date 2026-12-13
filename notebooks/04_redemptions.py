@@ -13,6 +13,6 @@ display(spark.table("skypoints.skypoints_gold.v_redemption_with_member"))
 # what was rejected / warned
 display(spark.sql("""
     SELECT txn_id, member_id, miles_redeemed, status, dq_errors, dq_warnings
-    FROM workspace.skypoints_staging.stg_redemption
+    FROM skypoints.skypoints_silver.stg_redemption
     WHERE dq_errors <> '' OR dq_warnings <> ''
 """))

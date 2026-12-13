@@ -10,12 +10,12 @@ from skypoints import delta_io
 delta_io.silver_to_country(spark)
 
 display(spark.sql("""
-    SELECT 'AUS' AS country, COUNT(*) AS members FROM workspace.skypoints_core.table_australia UNION ALL
-    SELECT 'USA', COUNT(*) FROM workspace.skypoints_core.table_usa UNION ALL
-    SELECT 'IND', COUNT(*) FROM workspace.skypoints_core.table_india UNION ALL
-    SELECT 'PHL', COUNT(*) FROM workspace.skypoints_core.table_philippines UNION ALL
-    SELECT 'CAN', COUNT(*) FROM workspace.skypoints_core.table_canada
+    SELECT 'AUS' AS country, COUNT(*) AS members FROM skypoints.skypoints_gold.table_australia UNION ALL
+    SELECT 'USA', COUNT(*) FROM skypoints.skypoints_gold.table_usa UNION ALL
+    SELECT 'IND', COUNT(*) FROM skypoints.skypoints_gold.table_india UNION ALL
+    SELECT 'PHL', COUNT(*) FROM skypoints.skypoints_gold.table_philippines UNION ALL
+    SELECT 'CAN', COUNT(*) FROM skypoints.skypoints_gold.table_canada
 """))
 
 # the member who moved (after the second file): should be in CAN only
-display(spark.sql("SELECT * FROM workspace.skypoints_core.v_member_all WHERE member_id = '223458'"))
+display(spark.sql("SELECT * FROM skypoints.skypoints_gold.v_member_all WHERE member_id = '223458'"))

@@ -23,4 +23,4 @@ for code in ["AUS", "USA", "IND"]:
     ingest.ingest_country(spark, code)
 ingest.ingest_redemptions(spark)
 
-display(spark.table("workspace.skypoints_raw.member_feed_raw"))
+display(spark.table("skypoints.skypoints_bronze.member_feed_raw"))
