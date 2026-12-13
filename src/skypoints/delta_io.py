@@ -85,7 +85,7 @@ def redemptions_to_silver(spark):
 
     _run(spark.readStream.table(T_RAW_REDEMPTION), "silver_redemptions", stage)
 
-def redemptions_to_core(spark):
+def redemptions_to_gold(spark):
     def merge(batch, _id):
         newest = rx.latest_per_txn(batch.filter(col("dq_errors") == "")).select(*rx.CORE_COLUMNS)
         (DeltaTable.forName(spark, T_REDEMPTION).alias("t")
